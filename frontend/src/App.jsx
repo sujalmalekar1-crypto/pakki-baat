@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { api, apiMode, getDemoScenario } from './services/api.js'
 import { FIELD_LABELS, AGREEMENT_STATUSES } from './services/contract.js'
 import ParticipantCard from './components/ParticipantCard.jsx'
@@ -21,6 +21,9 @@ export default function App() {
   const [conversationId, setConversationId] = useState(null)
   const [speaker, setSpeaker] = useState('worker')
   const [messages, setMessages] = useState([])
+  const messagesRef = useRef(messages)
+  useEffect(() => { messagesRef.current = messages }, [messages])
+  useEffect(() => () => { messagesRef.current.forEach((message) => { if (message.local_audio_url) URL.revokeObjectURL(message.local_audio_url) }) }, [])
   const [draft, setDraft] = useState('')
   const [agreement, setAgreement] = useState(null)
   const [demo, setDemo] = useState(false)
@@ -33,7 +36,13 @@ export default function App() {
   const [clarifications, setClarifications] = useState({})
   const [clarificationNotice, setClarificationNotice] = useState('')
 
+  function releaseRecordings() {
+    messagesRef.current.forEach((message) => { if (message.local_audio_url) URL.revokeObjectURL(message.local_audio_url) })
+    messagesRef.current = []
+  }
+
   function openDemo() {
+    releaseRecordings()
     const scenario = getDemoScenario()
     setWorker({ name: 'Ramesh', language: 'hi' })
     setContractor({ name: 'Amit', language: 'mr' })
@@ -44,6 +53,7 @@ export default function App() {
   }
 
   function newAgreement() {
+    releaseRecordings()
     setConversationId(null); setMessages([]); setAgreement(null); setConfirmed([])
     setError(''); setDemo(false); setScreen('setup')
     setClarifications({}); setClarificationNotice(''); setClarifyingField(null)
@@ -59,20 +69,30 @@ export default function App() {
     } finally { setBusy(false) }
   }
 
-  async function addMessage(event) {
-    event.preventDefault()
-    const text = draft.trim()
-    if (!text || !conversationId) return
-    const participant = speaker === 'worker' ? worker : contractor
+  async function sendMessage(text, language, inputType, audioUrl = null, audioFileName = null) {
+    if (!text.trim() || !conversationId) return false
     setBusy(true); setError('')
     try {
       const result = await api.addMessage(conversationId, {
-        original_text: text, language: participant.language, input_type: 'text',
+        original_text: text.trim(), language, input_type: inputType,
       }, { mockSpeaker: speaker })
-      setMessages((all) => [...all, result]); setDraft('')
+      const savedMessage = audioUrl ? { ...result, local_audio_url: audioUrl, local_audio_name: audioFileName } : result
+      setMessages((all) => [...all, savedMessage])
+      return true
     } catch (cause) {
       setError(cause.message || 'Could not save that statement. Please try again.')
+      return false
     } finally { setBusy(false) }
+  }
+
+  async function addMessage(event) {
+    event.preventDefault()
+    const participant = speaker === 'worker' ? worker : contractor
+    if (await sendMessage(draft, participant.language, 'text')) setDraft('')
+  }
+
+  function addVoiceMessage(text, language, audioUrl, audioFileName) {
+    return sendMessage(text, language, 'audio', audioUrl, audioFileName)
   }
 
   async function extractAgreement() {
@@ -139,7 +159,7 @@ export default function App() {
 
     {screen === 'setup' && <section className="page"><Steps step={1} back={() => setScreen('home')} /><h1>Let’s get to know you both.</h1><div className="people"><ParticipantCard role="worker" value={worker} onChange={setWorker} /><ParticipantCard role="contractor" value={contractor} onChange={setContractor} /></div><div className="page-actions"><small>Your details help prepare this agreement.</small><button className="primary" disabled={!worker.name.trim() || !contractor.name.trim() || busy} onClick={createConversation}>{busy ? 'Starting…' : 'Continue to conversation →'}</button></div></section>}
 
-    {screen === 'conversation' && <section className="page"><Steps step={2} back={() => setScreen('setup')} /><h1>Let both sides have their say.</h1><p className="sub">Say what each of you expects. Your original words stay visible.</p><ConversationPanel messages={messages} worker={worker} contractor={contractor} speaker={speaker} setSpeaker={setSpeaker} draft={draft} setDraft={setDraft} onSubmit={addMessage} busy={busy} /><div className="page-actions"><span /><button className="primary" disabled={!messages.length || busy} onClick={extractAgreement}>{busy ? 'Preparing…' : 'Continue to agreement →'}</button></div></section>}
+    {screen === 'conversation' && <section className="page"><Steps step={2} back={() => setScreen('setup')} /><h1>Let both sides have their say.</h1><p className="sub">Say what each of you expects. Your original words stay visible.</p><ConversationPanel messages={messages} worker={worker} contractor={contractor} speaker={speaker} setSpeaker={setSpeaker} draft={draft} setDraft={setDraft} onSubmit={addMessage} onAddVoice={addVoiceMessage} busy={busy} /><div className="page-actions"><span /><button className="primary" disabled={!messages.length || busy} onClick={extractAgreement}>{busy ? 'Preparing…' : 'Continue to agreement →'}</button></div></section>}
 
     {screen === 'agreement' && agreement && <section className="page wide">
       <Steps step={3} back={() => setScreen(demo ? 'home' : 'conversation')} /><h1>Here’s what we understood.</h1><p className="sub">Review each term and the original statements behind it. Anything unclear stays open.</p>
