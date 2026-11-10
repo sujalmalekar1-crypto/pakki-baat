@@ -2,6 +2,33 @@ import { useEffect, useRef, useState } from 'react'
 import Button from './ui/Button.jsx'
 import FormField from './ui/FormField.jsx'
 
+function encodePcmWav(chunks, sampleRate) {
+  const frames = chunks.reduce((total, chunk) => total + chunk.length, 0)
+  const bytesPerSample = 2
+  const dataLength = frames * bytesPerSample
+  const buffer = new ArrayBuffer(44 + dataLength)
+  const view = new DataView(buffer)
+  const writeText = (offset, value) => [...value].forEach((char, index) => view.setUint8(offset + index, char.charCodeAt(0)))
+
+  writeText(0, 'RIFF'); view.setUint32(4, 36 + dataLength, true)
+  writeText(8, 'WAVE'); writeText(12, 'fmt ')
+  view.setUint32(16, 16, true); view.setUint16(20, 1, true)
+  view.setUint16(22, 1, true); view.setUint32(24, sampleRate, true)
+  view.setUint32(28, sampleRate * bytesPerSample, true)
+  view.setUint16(32, bytesPerSample, true); view.setUint16(34, 16, true)
+  writeText(36, 'data'); view.setUint32(40, dataLength, true)
+
+  let offset = 44
+  for (const chunk of chunks) {
+    for (const value of chunk) {
+      const sample = Math.max(-1, Math.min(1, value))
+      view.setInt16(offset, sample < 0 ? sample * 0x8000 : sample * 0x7fff, true)
+      offset += bytesPerSample
+    }
+  }
+  return new Blob([buffer], { type: 'audio/wav' })
+}
+
 export default function VoiceRecorder({ language, onSubmit, busy = false }) {
   const [consent, setConsent] = useState(false)
   const [recording, setRecording] = useState(false)
@@ -10,58 +37,79 @@ export default function VoiceRecorder({ language, onSubmit, busy = false }) {
   const [transcript, setTranscript] = useState('')
   const [seconds, setSeconds] = useState(0)
   const [error, setError] = useState('')
-  const recorderRef = useRef(null)
   const streamRef = useRef(null)
-  const chunksRef = useRef([])
+  const contextRef = useRef(null)
+  const sourceRef = useRef(null)
+  const processorRef = useRef(null)
+  const silentGainRef = useRef(null)
+  const samplesRef = useRef([])
   const timerRef = useRef(null)
   const ownedClipUrlRef = useRef('')
 
   async function startRecording() {
     setError('')
     if (!consent) { setError('Please get consent before recording.'); return }
-    if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext
+    if (!navigator.mediaDevices?.getUserMedia || !AudioContextClass) {
       setError('Audio recording is not supported in this browser. You can use text input instead.')
       return
     }
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
-      streamRef.current = stream
-      chunksRef.current = []
-      const mimeType = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'].find((type) => MediaRecorder.isTypeSupported(type))
-      const recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream)
-      recorderRef.current = recorder
-      recorder.ondataavailable = (event) => { if (event.data?.size) chunksRef.current.push(event.data) }
-      recorder.onerror = () => setError('The recording could not be completed. Please try again.')
-      recorder.onstop = () => {
-        const type = recorder.mimeType || chunksRef.current[0]?.type || 'audio/webm'
-        const blob = new Blob(chunksRef.current, { type })
-        stream.getTracks().forEach((track) => track.stop())
-        streamRef.current = null
-        clearInterval(timerRef.current)
-        setRecording(false)
-        if (!blob.size) {
-          setError('No audio data was captured. Check microphone access and try again.')
-          return
-        }
-        const url = URL.createObjectURL(blob)
-        if (ownedClipUrlRef.current) URL.revokeObjectURL(ownedClipUrlRef.current)
-        ownedClipUrlRef.current = url
-        setClipUrl(url)
-        const extension = type.includes('mp4') ? 'm4a' : type.includes('ogg') ? 'ogg' : 'webm'
-        setFileName(`pakki-baat-${language}-${Date.now()}.${extension}`)
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1 } })
+      const context = new AudioContextClass()
+      await context.resume()
+      const source = context.createMediaStreamSource(stream)
+      const processor = context.createScriptProcessor(4096, 1, 1)
+      const silentGain = context.createGain()
+      silentGain.gain.value = 0
+      samplesRef.current = []
+      processor.onaudioprocess = (event) => {
+        const channel = event.inputBuffer.getChannelData(0)
+        samplesRef.current.push(new Float32Array(channel))
       }
-      recorder.start(1000)
+      source.connect(processor)
+      processor.connect(silentGain)
+      silentGain.connect(context.destination)
+      streamRef.current = stream
+      contextRef.current = context
+      sourceRef.current = source
+      processorRef.current = processor
+      silentGainRef.current = silentGain
       setRecording(true); setSeconds(0)
       timerRef.current = setInterval(() => setSeconds((count) => count + 1), 1000)
     } catch {
       streamRef.current?.getTracks().forEach((track) => track.stop())
       streamRef.current = null
-      setError('Microphone access was not allowed. You can still enter the words as text.')
+      setError('Could not start microphone recording. Check microphone access and try again.')
     }
   }
 
-  function stopRecording() {
-    if (recorderRef.current?.state === 'recording') recorderRef.current.stop()
+  async function stopRecording() {
+    const context = contextRef.current
+    if (!context) return
+    const samples = samplesRef.current
+    const sampleRate = context.sampleRate
+    if (processorRef.current) processorRef.current.onaudioprocess = null
+    sourceRef.current?.disconnect()
+    processorRef.current?.disconnect()
+    silentGainRef.current?.disconnect()
+    streamRef.current?.getTracks().forEach((track) => track.stop())
+    streamRef.current = null; sourceRef.current = null
+    processorRef.current = null; silentGainRef.current = null; contextRef.current = null
+    clearInterval(timerRef.current)
+    setRecording(false)
+    await context.close()
+
+    const blob = encodePcmWav(samples, sampleRate)
+    if (blob.size <= 44) {
+      setError('No audio data was captured. Check microphone access and try again.')
+      return
+    }
+    const url = URL.createObjectURL(blob)
+    if (ownedClipUrlRef.current) URL.revokeObjectURL(ownedClipUrlRef.current)
+    ownedClipUrlRef.current = url
+    setClipUrl(url)
+    setFileName(`pakki-baat-${language}-${Date.now()}.wav`)
   }
 
   function discardClip() {
@@ -83,8 +131,12 @@ export default function VoiceRecorder({ language, onSubmit, busy = false }) {
 
   useEffect(() => () => {
     clearInterval(timerRef.current)
-    if (recorderRef.current?.state === 'recording') recorderRef.current.stop()
+    if (processorRef.current) processorRef.current.onaudioprocess = null
+    sourceRef.current?.disconnect()
+    processorRef.current?.disconnect()
+    silentGainRef.current?.disconnect()
     streamRef.current?.getTracks().forEach((track) => track.stop())
+    contextRef.current?.close()
     if (ownedClipUrlRef.current) URL.revokeObjectURL(ownedClipUrlRef.current)
   }, [])
 
