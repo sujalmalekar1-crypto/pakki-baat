@@ -1,16 +1,23 @@
-# React + Vite
+# Pakki Baat Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React + Vite frontend for the Pakki Baat employment-agreement workflow.
 
-Currently, two official plugins are available:
+## Run locally
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```sh
+npm install
+npm run dev
+```
 
-## React Compiler
+The app uses in-memory mock responses by default. They let you exercise conversation creation, message entry, and agreement review without a running backend. Mock data resets when the page reloads.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Connect to FastAPI
 
-## Expanding the ESLint configuration
+Copy `.env.example` to `.env.local`, then set:
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+```sh
+VITE_API_MODE=real
+VITE_API_BASE_URL=http://localhost:8000/api/v1
+```
+
+Restart the Vite server after changing environment values. Real mode calls the routes in `../docs/API_CONTRACT.md`. It uses same-origin credentials and does not send a participant role; the backend must identify the signed-in participant. The backend must allow the frontend origin if it runs on another port.
