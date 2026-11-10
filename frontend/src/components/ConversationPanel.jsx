@@ -1,3 +1,6 @@
+import Button from './ui/Button.jsx'
+import FormField from './ui/FormField.jsx'
+
 export default function ConversationPanel({ messages, worker, contractor, speaker, setSpeaker, draft, setDraft, onSubmit, busy }) {
   return <section className="chat">
     <header>Conversation</header>
@@ -10,8 +13,8 @@ export default function ConversationPanel({ messages, worker, contractor, speake
       </article>)}
     </div>
     <form onSubmit={onSubmit}>
-      <label>Speaking as<select value={speaker} onChange={(event) => setSpeaker(event.target.value)}><option value="worker">{worker.name || 'Worker'}</option><option value="contractor">{contractor.name || 'Contractor'}</option></select></label>
-      <div className="composer"><textarea value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="Type what was discussed…" /><button className="send" disabled={!draft.trim() || busy} aria-label="Add statement">{busy ? '…' : '↑'}</button></div>
+      <FormField label="Speaking as" as="select" value={speaker} onChange={(event) => setSpeaker(event.target.value)} options={[{ value: 'worker', label: worker.name || 'Worker' }, { value: 'contractor', label: contractor.name || 'Contractor' }]} />
+      <div className="composer"><textarea value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="Type what was discussed…" /><Button variant="send" type="submit" disabled={!draft.trim() || busy} aria-label="Add statement">{busy ? '…' : '↑'}</Button></div>
     </form>
   </section>
 }
