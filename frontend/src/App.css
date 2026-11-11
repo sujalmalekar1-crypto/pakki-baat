@@ -101,3 +101,25 @@ body{font-family:var(--pb-font-body);color:var(--pb-color-ink);background:var(--
   .foot{padding-inline:14px}
 }
 @media(prefers-reduced-motion:reduce){.steps>div i{transition:none}}
+.app-language{display:flex;align-items:center;gap:8px;color:var(--pb-color-muted);font-size:11px}.app-language select{min-height:38px;padding:0 10px;border:1px solid var(--pb-color-border);border-radius:7px;background:var(--pb-color-surface);color:var(--pb-color-ink);font:inherit}.app-language select:focus-visible{outline:2px solid var(--pb-color-focus);outline-offset:2px}
+@media(max-width:480px){.nav{gap:8px}.app-language{gap:0}.app-language>span{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}.app-language select{min-height:44px;max-width:145px;font-size:13px}}
+/* Devanagari welcome layout */
+.app[lang="hi"],.app[lang="mr"]{font-family:"Noto Sans Devanagari","Nirmala UI","Kohinoor Devanagari",sans-serif}
+.app[lang="hi"] .hero,.app[lang="mr"] .hero{grid-template-columns:minmax(0,1.05fr) minmax(300px,.85fr);gap:clamp(28px,5vw,64px)}
+.app[lang="hi"] .eyebrow,.app[lang="mr"] .eyebrow{display:inline-flex;align-items:center;min-height:32px;padding:5px 12px;border:1px solid #dce9dd;border-radius:999px;background:#edf5ef;font-size:12px;letter-spacing:0;line-height:1.45;color:#356c4c}
+.app[lang="hi"] .hero h1,.app[lang="mr"] .hero h1{max-width:700px;margin:22px 0 16px;font-family:inherit;font-size:clamp(40px,5vw,64px);font-weight:700;line-height:1.32;letter-spacing:0;overflow-wrap:normal;word-break:normal}
+.app[lang="hi"] .hero h1 em,.app[lang="mr"] .hero h1 em{font-family:inherit;font-style:normal;font-weight:700;color:var(--green)}
+.app[lang="hi"] .hero-copy>p,.app[lang="mr"] .hero-copy>p{max-width:490px;font-size:17px;line-height:1.85;color:#59695f}
+.app[lang="hi"] .actions,.app[lang="mr"] .actions{gap:12px;margin-top:24px}
+.app[lang="hi"] .hero .primary,.app[lang="mr"] .hero .primary{min-height:50px;padding:0 20px;font-size:14px}
+.app[lang="hi"] .hero .link,.app[lang="mr"] .hero .link{min-height:44px;padding:8px 10px;font-size:14px}
+.app[lang="hi"] .hero-copy>small,.app[lang="mr"] .hero-copy>small{max-width:470px;margin-top:20px;font-size:12px;line-height:1.7}
+.app[lang="hi"] .preview,.app[lang="mr"] .preview{max-width:390px;padding:25px;transform:rotate(-2deg);border-color:#e2e9e1;box-shadow:0 18px 50px #263d2c10}
+.app[lang="hi"] .preview-tag,.app[lang="mr"] .preview-tag{font-size:11px;letter-spacing:0}
+.app[lang="hi"] .preview h2,.app[lang="mr"] .preview h2{font-family:inherit;font-size:27px;line-height:1.45;margin:20px 0 12px}
+.app[lang="hi"] .preview-row,.app[lang="mr"] .preview-row{gap:13px;padding:16px 0}
+.app[lang="hi"] .preview-row small,.app[lang="mr"] .preview-row small{font-size:11px;letter-spacing:0;line-height:1.5}
+.app[lang="hi"] .preview-row strong,.app[lang="mr"] .preview-row strong{font-size:15px;line-height:1.5}
+.app[lang="hi"] .preview footer,.app[lang="mr"] .preview footer{font-size:12px;line-height:1.6}
+@media(max-width:760px){.app[lang="hi"] .hero,.app[lang="mr"] .hero{grid-template-columns:1fr;gap:32px;padding-top:34px}.app[lang="hi"] .preview,.app[lang="mr"] .preview{justify-self:stretch;max-width:none;transform:none}}
+@media(max-width:440px){.app[lang="hi"] .hero h1,.app[lang="mr"] .hero h1{font-size:clamp(36px,10vw,46px);line-height:1.38;letter-spacing:0}.app[lang="hi"] .hero-copy>p,.app[lang="mr"] .hero-copy>p{font-size:16px;line-height:1.8}.app[lang="hi"] .actions,.app[lang="mr"] .actions{align-items:stretch}.app[lang="hi"] .hero .primary,.app[lang="mr"] .hero .primary,.app[lang="hi"] .hero .link,.app[lang="mr"] .hero .link{width:100%;justify-content:center}.app[lang="hi"] .preview,.app[lang="mr"] .preview{padding:20px}}

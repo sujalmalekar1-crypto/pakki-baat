@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import Button from './ui/Button.jsx'
 import FormField from './ui/FormField.jsx'
+import { useT } from '../services/i18n.jsx'
 
 function encodePcmWav(chunks, sampleRate) {
   const frames = chunks.reduce((total, chunk) => total + chunk.length, 0)
@@ -30,6 +31,7 @@ function encodePcmWav(chunks, sampleRate) {
 }
 
 export default function VoiceRecorder({ language, onSubmit, busy = false }) {
+  const t = useT()
   const [consent, setConsent] = useState(false)
   const [recording, setRecording] = useState(false)
   const [clipUrl, setClipUrl] = useState('')
@@ -48,10 +50,10 @@ export default function VoiceRecorder({ language, onSubmit, busy = false }) {
 
   async function startRecording() {
     setError('')
-    if (!consent) { setError('Please get consent before recording.'); return }
+    if (!consent) { setError(t('recordingErrorConsent')); return }
     const AudioContextClass = window.AudioContext || window.webkitAudioContext
     if (!navigator.mediaDevices?.getUserMedia || !AudioContextClass) {
-      setError('Audio recording is not supported in this browser. You can use text input instead.')
+      setError(t('recordingUnsupported'))
       return
     }
     try {
@@ -80,7 +82,7 @@ export default function VoiceRecorder({ language, onSubmit, busy = false }) {
     } catch {
       streamRef.current?.getTracks().forEach((track) => track.stop())
       streamRef.current = null
-      setError('Could not start microphone recording. Check microphone access and try again.')
+      setError(t('recordingStartError'))
     }
   }
 
@@ -102,7 +104,7 @@ export default function VoiceRecorder({ language, onSubmit, busy = false }) {
 
     const blob = encodePcmWav(samples, sampleRate)
     if (blob.size <= 44) {
-      setError('No audio data was captured. Check microphone access and try again.')
+      setError(t('noAudioCaptured'))
       return
     }
     const url = URL.createObjectURL(blob)
@@ -142,23 +144,23 @@ export default function VoiceRecorder({ language, onSubmit, busy = false }) {
 
   const time = `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`
 
-  return <section className="voice-panel" aria-label="Voice recording">
-    <div className="voice-heading"><div><strong>Speak your statement</strong><small>Record, listen back, then type the words you want to add.</small></div><span className="voice-language">{language.toUpperCase()}</span></div>
-    <label className="record-consent"><input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} /><span>I agree to record this statement.</span></label>
+  return <section className="voice-panel" aria-label={t('voiceTitle')}>
+    <div className="voice-heading"><div><strong>{t('voiceTitle')}</strong><small>{t('voiceInstructions')}</small></div><span className="voice-language">{language.toUpperCase()}</span></div>
+    <label className="record-consent"><input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} /><span>{t('recordConsent')}</span></label>
     <div className="record-controls">
       {!recording
-        ? <Button type="button" variant="outline" disabled={!consent || busy} onClick={startRecording}>{clipUrl ? 'Record again' : 'Start recording'}</Button>
-        : <Button type="button" variant="outline" onClick={stopRecording}>Stop recording</Button>}
+        ? <Button type="button" variant="outline" disabled={!consent || busy} onClick={startRecording}>{clipUrl ? t('recordAgain') : t('startRecording')}</Button>
+        : <Button type="button" variant="outline" onClick={stopRecording}>{t('stopRecording')}</Button>}
       <span className={recording ? 'recording-time is-recording' : 'recording-time'}>{recording && <i />}{time}</span>
-      {clipUrl && <Button type="button" variant="quiet" onClick={discardClip}>Discard</Button>}
+      {clipUrl && <Button type="button" variant="quiet" onClick={discardClip}>{t('discard')}</Button>}
     </div>
-    {clipUrl && <audio className="recording-playback" preload="metadata" controls src={clipUrl}>Audio playback is unavailable in this browser.</audio>}
-    {clipUrl && <a className="voice-download" href={clipUrl} download={fileName}>Download recording</a>}
+    {clipUrl && <audio className="recording-playback" preload="metadata" controls src={clipUrl}>{t('audioPlaybackUnavailable')}</audio>}
+    {clipUrl && <a className="voice-download" href={clipUrl} download={fileName}>{t('downloadRecording')}</a>}
     {clipUrl && <form className="transcript-review" onSubmit={submitTranscript}>
-      <FormField label="What was said?" as="textarea" value={transcript} onChange={(event) => setTranscript(event.target.value)} placeholder="Type the words from your recording…" required />
-      <Button type="submit" disabled={!transcript.trim() || busy}>{busy ? 'Adding…' : 'Add voice statement'}</Button>
+      <FormField label={t('whatWasSaid')} as="textarea" value={transcript} onChange={(event) => setTranscript(event.target.value)} placeholder={t('transcriptPlaceholder')} required />
+      <Button type="submit" disabled={!transcript.trim() || busy}>{busy ? t('adding') : t('addVoiceStatement')}</Button>
     </form>}
     {error && <p className="voice-error" role="alert">{error}</p>}
-    <small className="voice-note">The words you type appear in the conversation. The recording stays on this device for this session.</small>
+    <small className="voice-note">{t('recordingLocalNote')}</small>
   </section>
 }
