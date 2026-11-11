@@ -48,3 +48,56 @@ body{font-family:var(--pb-font-body);color:var(--pb-color-ink);background:var(--
 .chat>header.conversation-header{height:auto;min-height:48px;gap:12px;flex-wrap:wrap}.turn-controls{display:flex;align-items:center;gap:12px}.turn-controls>.active-turn{font-size:10px;letter-spacing:0;color:#66736b}.turn-controls>.active-turn strong{color:#263a2e}.turn-controls>.active-turn small{margin-left:5px;font-size:9px;color:#839087}.turn-controls>button{border:1px solid #d8e4d9;border-radius:6px;background:#f5faf5;color:var(--green);padding:7px 9px;font-size:10px;font-weight:600}.turn-controls>button:hover{background:#eaf3eb}.turn-controls>button:focus-visible{outline:2px solid #6aa27b;outline-offset:2px}.sample-turn-label{font-size:9px;letter-spacing:.3px;color:#849087}@media(max-width:440px){.chat>header.conversation-header{align-items:flex-start;padding-top:12px;padding-bottom:12px}.turn-controls{width:100%;justify-content:space-between;gap:8px}.turn-controls>button{white-space:nowrap}}
 
 .foot button.end-session-button{margin-left:auto;border:1px solid #d9aaa3;border-radius:7px;background:#fff3f1;color:#873d34;padding:9px 13px;font-size:10px;font-weight:700;transition:background .15s,border-color .15s}.foot button.end-session-button:hover:not(:disabled){border-color:#c77f75;background:#fbe4e1}.foot button.end-session-button:focus-visible{outline:2px solid #a74a3d;outline-offset:2px}.foot button.end-session-button:disabled{opacity:.55;cursor:not-allowed}@media(max-width:760px){.foot button.end-session-button{padding:10px 13px}}
+
+.conversation-title{margin:0;font:inherit;font-weight:700;color:var(--ink)}
+@media(max-width:600px){
+  .nav{height:64px;padding-inline:16px}
+  .page{padding:22px 14px 36px}
+  .page>h1{font-size:30px;line-height:1.16}
+  .sub{font-size:14px;line-height:1.55}
+  .steps{margin-bottom:20px;gap:8px}
+  .steps button{min-height:44px;padding:8px 4px;font-size:13px}
+  .steps>span{font-size:10px}
+  .steps>div{height:4px}
+  .primary,.link,.turn-controls>button,.translation-toggle,.clarify-button,.foot button.end-session-button{min-height:44px}
+  .link{padding:8px 10px;font-size:14px}
+  .people,.terms{gap:12px}
+  .person-card{padding:16px}
+  .person-card label{font-size:13px}
+  .person-card input,.person-card select,.form-field select,.form-field input,.form-field textarea,.transcript-review .form-field textarea{min-height:46px;font-size:16px}
+  .page-actions .primary{min-height:48px;font-size:14px}
+  .page-actions>small{font-size:12px}
+  .chat>header.conversation-header{padding:10px 12px}
+  .turn-controls{align-items:stretch}
+  .turn-controls>.active-turn{font-size:12px;line-height:1.4}
+  .turn-controls>button{padding:8px 10px;font-size:12px}
+  .messages{max-height:65vh;padding:12px}
+  .message,.message.contractor{max-width:100%;padding:12px}
+  .message small,.translation>small{font-size:11px}
+  .message p,.translation>p{font-size:14px;line-height:1.55;overflow-wrap:anywhere}
+  .translation-toggle{font-size:12px;padding:8px 4px}
+  .composer textarea{min-height:88px;padding:12px;font-size:16px}
+  .send{width:46px;height:46px;flex:none}
+  .voice-panel{gap:14px;padding:14px}
+  .voice-heading strong{font-size:14px}
+  .voice-heading small,.record-consent{font-size:12px}
+  .record-consent{min-height:44px}
+  .voice-panel .primary,.voice-panel .button-outline{min-height:44px}
+  .recording-playback{height:44px}
+  .voice-note{font-size:11px}
+  .agreement-meta{padding:12px;gap:12px}
+  .agreement-meta span{font-size:10px}
+  .agreement-meta b{font-size:12px;overflow-wrap:anywhere}
+  .term{padding:13px}
+  .term>div>b,.term>strong{font-size:14px}
+  .badge{font-size:10px}
+  .term blockquote{font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+  .term blockquote small{font-size:9px}
+  .confirm-box{padding:18px 14px}
+  .confirm-box h2{font-size:22px}
+  .confirm-box>p,.confirm-person b{font-size:13px;line-height:1.5}
+  .confirm-person{flex-wrap:wrap}
+  .confirm-person button{min-height:44px;padding:10px 12px;font-size:12px}
+  .foot{padding-inline:14px}
+}
+@media(prefers-reduced-motion:reduce){.steps>div i{transition:none}}

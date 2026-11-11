@@ -11,7 +11,7 @@ export default function ConversationPanel({ messages, worker, contractor, speake
   const language = languageNames[participant.language] || participant.language
   return <>
     <section className="chat">
-      <header className="conversation-header"><span>Conversation</span>{readOnly ? <span className="sample-turn-label">Sample · alternating speakers</span> : <div className="turn-controls"><span className="active-turn" aria-live="polite">Turn: <strong>{participant.name || (speaker === 'worker' ? 'Worker' : 'Contractor')}</strong> · {language}</span><button type="button" onClick={() => setSpeaker(speaker === 'worker' ? 'contractor' : 'worker')}>Hand to {nextParticipant.name || (speaker === 'worker' ? 'Contractor' : 'Worker')} →</button></div>}</header>
+      <header className="conversation-header"><h2 className="conversation-title">Conversation</h2>{readOnly ? <span className="sample-turn-label">Sample · alternating speakers</span> : <div className="turn-controls"><span className="active-turn" aria-live="polite">Turn: <strong>{participant.name || (speaker === 'worker' ? 'Worker' : 'Contractor')}</strong> · {language}</span><button type="button" onClick={() => setSpeaker(speaker === 'worker' ? 'contractor' : 'worker')}>Hand to {nextParticipant.name || (speaker === 'worker' ? 'Contractor' : 'Worker')} →</button></div>}</header>
       <div className="messages">
         {messages.length === 0 && <div className="empty"><b>Start with the important details.</b><span>Wages, hours, food, accommodation, and anything else you discussed.</span></div>}
         {messages.map((message) => {

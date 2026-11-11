@@ -190,4 +190,4 @@ export default function App() {
   </main>
 }
 
-function Steps({ step, back }) { return <div className="steps"><button onClick={back}>← Back</button><span>STEP {step} OF 4</span><div><i style={{ width: `${step * 25}%` }} /></div></div> }
+function Steps({ step, back }) { return <div className="steps"><button onClick={back}>← Back</button><span>STEP {step} OF 4</span><div role="progressbar" aria-label="Agreement setup progress" aria-valuemin="1" aria-valuemax="4" aria-valuenow={step} aria-valuetext={`Step ${step} of 4`}><i style={{ width: `${step * 25}%` }} /></div></div> }
