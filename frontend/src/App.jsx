@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { api, apiMode, getDemoScenario } from './services/api.js'
+import { mockApi } from './services/mockApi.js'
 import { FIELD_LABELS, AGREEMENT_STATUSES } from './services/contract.js'
 import ParticipantCard from './components/ParticipantCard.jsx'
 import ConversationPanel from './components/ConversationPanel.jsx'
@@ -44,11 +45,11 @@ export default function App() {
   function openDemo() {
     releaseRecordings()
     const scenario = getDemoScenario()
-    setWorker({ name: 'Ramesh', language: 'hi' })
-    setContractor({ name: 'Amit', language: 'mr' })
+    setWorker({ name: 'Ramesh', language: 'mr' })
+    setContractor({ name: 'Amit', language: 'hi' })
     setConversationId(scenario.agreement.conversation_id)
     setMessages(scenario.messages); setAgreement(scenario.agreement)
-    setConfirmed([]); setDemo(true); setError(''); setScreen('agreement')
+    setConfirmed([]); setDemo(true); setError(''); setScreen('conversation')
     setClarifications({}); setClarificationNotice(''); setClarifyingField(null)
   }
 
@@ -97,6 +98,7 @@ export default function App() {
 
   async function extractAgreement() {
     if (!conversationId) return
+    if (demo) { setScreen('agreement'); return }
     setBusy(true); setError('')
     try {
       const result = await api.extractAgreement({ conversation_id: conversationId })
@@ -117,10 +119,11 @@ export default function App() {
     const participant = clarificationRole === 'worker' ? worker : contractor
     setBusy(true); setError('')
     try {
-      const result = await api.submitClarification(agreement.agreement_id, {
+      const clarificationApi = demo ? mockApi : api
+      const result = await clarificationApi.submitClarification(agreement.agreement_id, {
         field: clarifyingField, original_text: text, language: participant.language,
       }, { version: agreement.version, mockRole: clarificationRole })
-      const evidenceSpeaker = apiMode === 'mock' ? clarificationRole : 'you'
+      const evidenceSpeaker = demo || apiMode === 'mock' ? clarificationRole : 'you'
       setClarifications((current) => ({
         ...current,
         [clarifyingField]: [...(current[clarifyingField] || []), { speaker: evidenceSpeaker, original_text: text }],
@@ -159,12 +162,12 @@ export default function App() {
 
     {screen === 'setup' && <section className="page"><Steps step={1} back={() => setScreen('home')} /><h1>Let’s get to know you both.</h1><div className="people"><ParticipantCard role="worker" value={worker} onChange={setWorker} /><ParticipantCard role="contractor" value={contractor} onChange={setContractor} /></div><div className="page-actions"><small>Your details help prepare this agreement.</small><button className="primary" disabled={!worker.name.trim() || !contractor.name.trim() || busy} onClick={createConversation}>{busy ? 'Starting…' : 'Continue to conversation →'}</button></div></section>}
 
-    {screen === 'conversation' && <section className="page"><Steps step={2} back={() => setScreen('setup')} /><h1>Let both sides have their say.</h1><p className="sub">Say what each of you expects. Your original words stay visible.</p><ConversationPanel messages={messages} worker={worker} contractor={contractor} speaker={speaker} setSpeaker={setSpeaker} draft={draft} setDraft={setDraft} onSubmit={addMessage} onAddVoice={addVoiceMessage} busy={busy} /><div className="page-actions"><span /><button className="primary" disabled={!messages.length || busy} onClick={extractAgreement}>{busy ? 'Preparing…' : 'Continue to agreement →'}</button></div></section>}
+    {screen === 'conversation' && <section className="page"><Steps step={2} back={() => setScreen(demo ? 'home' : 'setup')} /><h1>{demo ? 'A sample conversation.' : 'Let both sides have their say.'}</h1><p className="sub">{demo ? 'This example shows how both people describe the same work differently.' : 'Say what each of you expects. Your original words stay visible.'}</p>{demo && <div className="demo-banner"><b>Sample only</b><span>These statements are examples. No recording is made or sent.</span></div>}<ConversationPanel messages={messages} worker={worker} contractor={contractor} speaker={speaker} setSpeaker={setSpeaker} draft={draft} setDraft={setDraft} onSubmit={addMessage} onAddVoice={addVoiceMessage} busy={busy} readOnly={demo} /><div className="page-actions"><small>{demo ? 'Next, see how the different expectations appear in the agreement.' : ''}</small><button className="primary" disabled={!messages.length || busy} onClick={extractAgreement}>{busy ? 'Preparing…' : demo ? 'See sample agreement →' : 'Continue to agreement →'}</button></div></section>}
 
     {screen === 'agreement' && agreement && <section className="page wide">
-      <Steps step={3} back={() => setScreen(demo ? 'home' : 'conversation')} /><h1>Here’s what we understood.</h1><p className="sub">Review each term and the original statements behind it. Anything unclear stays open.</p>
+      <Steps step={3} back={() => setScreen('conversation')} /><h1>Here’s what we understood.</h1><p className="sub">Review each term and the original statements behind it. Anything unclear stays open.</p>
       <div className="agreement-meta"><span>AGREEMENT <b>{agreement.agreement_id}</b></span><span>VERSION <b>v{agreement.version}</b></span><span>STATUS <b className="needs">{AGREEMENT_STATUSES.includes(agreement.status) ? agreementLabels[agreement.status] : agreement.status}</b></span></div>
-      <div className="notice"><b>{demo ? 'Example agreement' : 'Agreement draft'}</b><span>{demo ? 'The worker and contractor have different expectations about food.' : 'Review these terms together. Anything missing needs an answer before confirmation.'}</span></div>
+      <div className="notice"><b>{demo ? 'Example agreement' : 'Agreement draft'}</b><span>{demo ? 'The discussion reveals differences about food, work hours, overtime, and when wages are paid.' : 'Review these terms together. Anything missing needs an answer before confirmation.'}</span></div>
       {clarificationNotice && <p className="clarification-notice" role="status">{clarificationNotice}</p>}
       {clarifyingField && <ClarificationForm fieldLabel={FIELD_LABELS[clarifyingField]} evidence={agreement.terms[clarifyingField]?.evidence} role={clarificationRole} setRole={setClarificationRole} worker={worker} contractor={contractor} apiMode={apiMode} draft={clarificationDraft} setDraft={setClarificationDraft} onSubmit={submitClarification} onCancel={() => setClarifyingField(null)} busy={busy} />}
       <div className="terms">{Object.entries(agreement.terms || {}).map(([field, term]) => <TermCard key={field} field={field} label={FIELD_LABELS[field] || field} term={term} clarifications={clarifications[field] || []} onClarify={startClarification} />)}</div>
