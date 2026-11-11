@@ -54,6 +54,16 @@ export default function App() {
     setClarifications({}); setClarificationNotice(''); setClarifyingField(null)
   }
 
+  function endSession() {
+    if (apiMode === 'mock') mockApi.clearSession(conversationId, agreement?.agreement_id)
+    releaseRecordings()
+    setWorker({ name: '', language: 'hi' }); setContractor({ name: '', language: 'mr' })
+    setConversationId(null); setMessages([]); setDraft(''); setAgreement(null); setConfirmed([])
+    setClarifications({}); setClarificationNotice(''); setClarifyingField(null)
+    setClarificationDraft(''); setClarificationRole('worker')
+    setError(''); setDemo(false); setSpeaker('worker'); setScreen('home')
+  }
+
   function newAgreement() {
     releaseRecordings()
     setConversationId(null); setMessages([]); setAgreement(null); setConfirmed([])
@@ -176,7 +186,7 @@ export default function App() {
     </section>}
 
     {screen === 'confirm' && agreement && <section className="page confirm"><Steps step={4} back={() => setScreen('agreement')} /><h1>Confirm this version together.</h1><p className="sub">Each person confirms independently. Any change creates a new version.</p><ConfirmationPanel agreement={agreement} worker={worker} contractor={contractor} confirmed={confirmed} apiMode={apiMode} busy={busy} onConfirm={confirmAs} /></section>}
-    {screen !== 'home' && <footer className="foot"><b>PAKKI BAAT</b><span>Every promise understood. Every term confirmed.</span><button onClick={() => setScreen('home')}>Exit flow</button></footer>}
+    {screen !== 'home' && <footer className="foot"><b>PAKKI BAAT</b><span>Every promise understood. Every term confirmed.</span><button type="button" className="end-session-button" disabled={busy} onClick={endSession}>End session</button></footer>}
   </main>
 }
 

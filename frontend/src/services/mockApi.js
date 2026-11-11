@@ -43,6 +43,16 @@ const clone = (value) => structuredClone(value)
 const id = (prefix) => `${prefix}_mock_${nextId++}`
 
 export const mockApi = {
+  clearSession(conversationId, agreementId) {
+    if (conversationId) conversations.delete(conversationId)
+    if (agreementId) {
+      clarifications.delete(agreementId)
+      for (const key of confirmations.keys()) {
+        if (key.startsWith(`${agreementId}:`)) confirmations.delete(key)
+      }
+    }
+  },
+
   async createConversation(input) {
     const conversation_id = id('conv')
     const conversation = { conversation_id, status: 'active', ...clone(input), messages: [] }
