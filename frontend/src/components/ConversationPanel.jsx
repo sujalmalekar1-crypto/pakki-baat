@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import Button from './ui/Button.jsx'
-import FormField from './ui/FormField.jsx'
 import VoiceRecorder from './VoiceRecorder.jsx'
 
 const languageNames = { hi: 'Hindi', mr: 'Marathi' }
@@ -8,9 +7,11 @@ const languageNames = { hi: 'Hindi', mr: 'Marathi' }
 export default function ConversationPanel({ messages, worker, contractor, speaker, setSpeaker, draft, setDraft, onSubmit, onAddVoice, busy, readOnly = false }) {
   const [englishVisible, setEnglishVisible] = useState({})
   const participant = speaker === 'worker' ? worker : contractor
+  const nextParticipant = speaker === 'worker' ? contractor : worker
+  const language = languageNames[participant.language] || participant.language
   return <>
     <section className="chat">
-      <header>Conversation</header>
+      <header className="conversation-header"><span>Conversation</span>{readOnly ? <span className="sample-turn-label">Sample · alternating speakers</span> : <div className="turn-controls"><span className="active-turn" aria-live="polite">Turn: <strong>{participant.name || (speaker === 'worker' ? 'Worker' : 'Contractor')}</strong> · {language}</span><button type="button" onClick={() => setSpeaker(speaker === 'worker' ? 'contractor' : 'worker')}>Hand to {nextParticipant.name || (speaker === 'worker' ? 'Contractor' : 'Worker')} →</button></div>}</header>
       <div className="messages">
         {messages.length === 0 && <div className="empty"><b>Start with the important details.</b><span>Wages, hours, food, accommodation, and anything else you discussed.</span></div>}
         {messages.map((message) => {
@@ -29,7 +30,6 @@ export default function ConversationPanel({ messages, worker, contractor, speake
         })}
       </div>
       {!readOnly && <form onSubmit={onSubmit}>
-        <FormField label="Speaking as" as="select" value={speaker} onChange={(event) => setSpeaker(event.target.value)} options={[{ value: 'worker', label: worker.name || 'Worker' }, { value: 'contractor', label: contractor.name || 'Contractor' }]} />
         <div className="composer"><textarea value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="Type what was discussed…" /><Button variant="send" type="submit" disabled={!draft.trim() || busy} aria-label="Add statement">{busy ? '…' : '↑'}</Button></div>
       </form>}
     </section>

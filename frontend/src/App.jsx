@@ -46,6 +46,7 @@ export default function App() {
     releaseRecordings()
     const scenario = getDemoScenario()
     setWorker({ name: 'Ramesh', language: 'mr' })
+    setSpeaker('worker')
     setContractor({ name: 'Amit', language: 'hi' })
     setConversationId(scenario.agreement.conversation_id)
     setMessages(scenario.messages); setAgreement(scenario.agreement)
@@ -56,7 +57,7 @@ export default function App() {
   function newAgreement() {
     releaseRecordings()
     setConversationId(null); setMessages([]); setAgreement(null); setConfirmed([])
-    setError(''); setDemo(false); setScreen('setup')
+    setError(''); setDemo(false); setSpeaker('worker'); setScreen('setup')
     setClarifications({}); setClarificationNotice(''); setClarifyingField(null)
   }
 
