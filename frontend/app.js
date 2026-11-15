@@ -1,4 +1,5 @@
 const API = window.PAKKI_BAAT_API || "http://127.0.0.1:8000/api/v1";
+const HEALTH_URL = window.PAKKI_BAAT_HEALTH || "http://127.0.0.1:8000/health";
 const state = { conversationId: null, mediaRecorder: null, chunks: [], recording: false };
 const $ = (id) => document.getElementById(id);
 
@@ -14,6 +15,19 @@ async function api(path, options = {}) {
   const body = contentType.includes("application/json") ? await response.json() : await response.blob();
   if (!response.ok) throw new Error(body?.error?.message || `Request failed (${response.status})`);
   return body;
+}
+
+async function checkConnection() {
+  try {
+    const response = await fetch(HEALTH_URL);
+    const body = await response.json();
+    if (!response.ok || body.status !== "healthy") throw new Error("Backend health check failed");
+    $("connection").textContent = "Connected";
+    $("connection").classList.add("ready");
+  } catch {
+    $("connection").textContent = "Not connected";
+    $("connection").classList.remove("ready");
+  }
 }
 
 async function startConversation(event) {
@@ -79,3 +93,4 @@ function renderSummary(summary) {
 }
 
 $("startButton").addEventListener("click", startConversation); $("messageForm").addEventListener("submit", sendText); $("recordButton").addEventListener("click", recordVoice); $("uploadButton").addEventListener("click", () => $("audioInput").click()); $("refreshButton").addEventListener("click", refreshSummary); $("audioInput").addEventListener("change", (event) => { if (event.target.files[0]) sendAudio(event.target.files[0]); });
+checkConnection();
