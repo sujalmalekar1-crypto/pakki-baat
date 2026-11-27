@@ -2,6 +2,7 @@ import re
 
 from app.api.deps import DEV_PARTICIPANT_HEADER
 from app.db.repositories.memory import list_messages
+from app.main import app
 from app.domain.dev_participants import (
     CONTRACTOR_PARTICIPANT_ID,
     WORKER_PARTICIPANT_ID,
@@ -133,7 +134,7 @@ def test_original_text_is_preserved_exactly(client):
     assert response.json()["original_text"] == original_text
 
 
-def test_mock_translation_is_identifiable(client):
+def test_hindi_message_is_translated_to_contractor_language(client):
     conversation_id = create_conversation(client)
 
     response = client.post(
@@ -144,10 +145,43 @@ def test_mock_translation_is_identifiable(client):
 
     assert response.status_code == 201
     body = response.json()
-    assert body["translated_text"] == (
-        "[mock translation from hi] Mujhe 700 rupaye roz chahiye"
-    )
+    assert body["translated_text"] == "[fake hi->mr] Mujhe 700 rupaye roz chahiye"
     assert body["original_text"] == MESSAGE["original_text"]
+
+
+def test_marathi_message_is_translated_to_worker_language(client):
+    conversation_id = create_conversation(client)
+    payload = {**MESSAGE, "original_text": "मला रोज ७०० रुपये पाहिजे", "language": "mr"}
+
+    response = client.post(
+        f"/api/v1/conversations/{conversation_id}/messages",
+        json=payload,
+        headers=CONTRACTOR_HEADERS,
+    )
+
+    assert response.status_code == 201
+    assert response.json()["translated_text"] == f"[fake mr->hi] {payload['original_text']}"
+
+
+def test_translation_failure_does_not_store_message(client):
+    conversation_id = create_conversation(client)
+
+    class FailingTranslationProvider:
+        def translate(self, *args, **kwargs):
+            raise RuntimeError("provider unavailable")
+
+    from app.services.messages import get_translation_provider
+
+    app.dependency_overrides[get_translation_provider] = FailingTranslationProvider
+    response = client.post(
+        f"/api/v1/conversations/{conversation_id}/messages",
+        json=MESSAGE,
+        headers=WORKER_HEADERS,
+    )
+
+    assert response.status_code == 502
+    assert response.json()["error"]["code"] == "TRANSLATION_PROVIDER_FAILED"
+    assert list_messages(conversation_id) == []
 
 
 def test_missing_identity_returns_401(client):

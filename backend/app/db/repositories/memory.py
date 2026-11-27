@@ -28,6 +28,9 @@ class StoredMessage:
     translated_text: str
     timestamp: str
     status: str
+    input_type: str = "text"
+    transcription_metadata: dict | None = None
+    translation_metadata: dict | None = None
 
 
 _conversations: dict[str, StoredConversation] = {}
@@ -49,6 +52,10 @@ def save_message(message: StoredMessage) -> None:
 
 def list_messages(conversation_id: str) -> list[StoredMessage]:
     return list(_messages.get(conversation_id, []))
+
+
+def list_conversations() -> list[StoredConversation]:
+    return list(_conversations.values())
 
 
 def clear() -> None:
