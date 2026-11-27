@@ -39,13 +39,24 @@ def _classify(items: list[Candidate], field: str) -> Term:
         by_speaker[item.evidence.speaker].append(item)
     evidence = [item.evidence for item in items]
     values = {item.value for item in items}
+    speaker_values = {speaker: sorted({item.value for item in speaker_items}) for speaker, speaker_items in by_speaker.items()}
+    inconsistent_speakers = {speaker: values for speaker, values in speaker_values.items() if len(values) > 1}
+
     if len(by_speaker) < 2:
-        return Term(value=items[-1].value, applicability="applicable", status="ambiguous", evidence=evidence, explanation="Only one participant has stated this term.")
+        if inconsistent_speakers:
+            speaker, stated_values = next(iter(inconsistent_speakers.items()))
+            explanation = f"{speaker.capitalize()} stated different values for {field}: {stated_values}. Clarify this term before treating it as agreed."
+        else:
+            explanation = "Only one participant has stated this term."
+        return Term(value=items[-1].value, applicability="applicable", status="ambiguous", evidence=evidence, explanation=explanation)
+
     if len(values) == 1:
         return Term(value=items[0].value, applicability="applicable", status="agreed", evidence=evidence, explanation="Both participants stated the same term.")
-    speaker_values = {speaker: sorted({item.value for item in items}) for speaker, items in by_speaker.items()}
-    return Term(value=speaker_values, applicability="applicable", status="conflicting", evidence=evidence, explanation=f"Participants stated different values for {field}: {speaker_values}.")
 
+    explanation = f"Participants stated different values for {field}: {speaker_values}."
+    if inconsistent_speakers:
+        explanation += f" {inconsistent_speakers} also contain different statements from the same participant."
+    return Term(value=speaker_values, applicability="applicable", status="conflicting", evidence=evidence, explanation=explanation)
 
 def _apply_wage_period_consistency(
     terms: dict[str, Term],
@@ -130,6 +141,10 @@ def _extract(text: str) -> list[tuple[str, object]]:
     if days:
         found.append(("working_days", int(days.group(1))))
 
+    job_duration = _extract_job_duration(value)
+    if job_duration:
+        found.append(("job_duration", job_duration))
+
     if re.search(r"food|meal|khana|khaana|जेवण|खाना", value):
         if re.search(r"separate|separately|alag|अलग|वेगळ", value):
             found.append(("food", "provided_separately"))
@@ -150,6 +165,28 @@ def _extract(text: str) -> list[tuple[str, object]]:
         found.append(("advance_payment", "mentioned"))
     return found
 
+
+def _extract_job_duration(text: str) -> str | None:
+    """Extract a duration only when the same sentence identifies a job or work period."""
+    unit = r"(?:weeks?|months?|years?|yrs?|हफ्ते?|सप्ताह|आठवडे?|महिने?|महीने?|महीनों?|माह|वर्ष|साल|hafte?|hafta|aathavde?|mahine?|saal|varsh)"
+    duration = re.search(rf"(\d+)\s*({unit})", text)
+    if not duration:
+        return None
+
+    preceding_clause = re.split(r"[.!?;।]", text[:duration.start()])[-1]
+    job_context = r"\b(?:job|employment|contract|work|working)\b|काम|नौकरी|नोकरी|रोजगार|kaam|naukri"
+    if not re.search(job_context, preceding_clause):
+        return None
+
+    amount = int(duration.group(1))
+    raw_unit = duration.group(2)
+    if re.search(r"week|haft|सप्ताह|आठवड", raw_unit):
+        normalized_unit = "weeks"
+    elif re.search(r"month|mah|महिन|महीन|माह", raw_unit):
+        normalized_unit = "months"
+    else:
+        normalized_unit = "years"
+    return f"{amount} {normalized_unit}"
 
 def _normalize_digits(text: str) -> str:
     return text.translate(str.maketrans("०१२३४५६७८९", "0123456789"))
