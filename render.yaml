@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: pakki-baat-live
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile.render
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: PORT
+        value: "10000"
+      - key: GOOGLE_CLOUD_LOCATION
+        value: asia-southeast1
+      - key: GOOGLE_TRANSLATION_LOCATION
+        value: global

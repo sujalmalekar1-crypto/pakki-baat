@@ -21,3 +21,9 @@ Stop the services with `Ctrl+C`. Use `docker compose down` to remove the contain
 Start the API from `backend` with `uvicorn app.main:app --reload --port 8000`. In another terminal, start the UI from `frontend` with `npm install` and `npm run dev`. Copy `frontend/.env.example` to `frontend/.env.local` to select real API mode; its Vite proxy sends `/api` requests to the local backend.
 
 The backend stores conversations in memory for this prototype. Development participant IDs are not production authentication.
+
+## Create a live demo with Render
+
+The root render.yaml deploys the React frontend and FastAPI backend together as one Docker web service. The main screen and sample or typed-statement flows work without Google Cloud credentials; live transcription and translation need them.
+
+Create the service from the Render Blueprint using the free plan. Free web services sleep after 15 minutes without traffic and may take about a minute to wake. Free usage has monthly limits; check the current limits in Render before deploying.
