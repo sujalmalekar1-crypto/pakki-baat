@@ -2,60 +2,12 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Pakki Baat</title>
-    <link rel="stylesheet" href="./styles.css" />
+    <title>frontend</title>
   </head>
   <body>
-    <main class="shell">
-      <header class="hero">
-        <div>
-          <p class="eyebrow">Pakki Baat</p>
-          <h1>Work terms, understood together.</h1>
-          <p class="subtle">Hindi–Marathi conversation with a live employment-details summary.</p>
-        </div>
-        <span id="connection" class="pill">Not connected</span>
-      </header>
-
-      <section id="setup" class="card setup-card">
-        <h2>Start a conversation</h2>
-        <div class="grid two">
-          <label>Worker name<input id="workerName" value="Worker" /></label>
-          <label>Contractor name<input id="contractorName" value="Contractor" /></label>
-          <label>Worker language<select id="workerLanguage"><option value="hi">Hindi</option><option value="mr">Marathi</option></select></label>
-          <label>Contractor language<select id="contractorLanguage"><option value="mr">Marathi</option><option value="hi">Hindi</option></select></label>
-        </div>
-        <button id="startButton">Create conversation</button>
-      </section>
-
-      <section id="chat" class="workspace hidden">
-        <div class="chat-column">
-          <div class="card chat-card">
-            <div class="chat-toolbar">
-              <div><strong id="conversationLabel">Conversation</strong><small id="participantLabel"></small></div>
-              <button id="refreshButton" class="secondary">Refresh summary</button>
-            </div>
-            <div id="messages" class="messages"><div class="empty">No messages yet. Say hello.</div></div>
-            <div id="error" class="error hidden"></div>
-            <form id="messageForm" class="composer">
-              <select id="role"><option value="worker">Worker</option><option value="contractor">Contractor</option></select>
-              <select id="messageLanguage"><option value="hi">Hindi</option><option value="mr">Marathi</option></select>
-              <input id="textInput" autocomplete="off" placeholder="Type a message..." />
-              <button type="submit">Send</button>
-              <button type="button" id="recordButton" class="record" title="Record voice message">●</button>
-              <button type="button" id="uploadButton" class="secondary" title="Upload WAV or WebM audio">Upload audio</button>
-              <input id="audioInput" type="file" accept="audio/wav,audio/webm" hidden />
-            </form>
-            <p id="recordingStatus" class="subtle"></p>
-          </div>
-        </div>
-
-        <aside class="card summary-card">
-          <div class="summary-heading"><div><p class="eyebrow">Shared understanding</p><h2>Employment details</h2></div><span id="summaryStatus" class="pill">Waiting</span></div>
-          <div id="summary" class="summary-list"><div class="empty">Send a message to begin extracting details.</div></div>
-        </aside>
-      </section>
-    </main>
-    <script src="./app.js"></script>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
