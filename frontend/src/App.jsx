@@ -10,6 +10,14 @@ import ClarificationForm from './components/ClarificationForm.jsx'
 import ConfirmationPanel from './components/ConfirmationPanel.jsx'
 import './App.css'
 
+function getAutomaticInterfaceLanguage() {
+  const preferences = navigator.languages?.length ? navigator.languages : [navigator.language]
+  const supportedLanguage = preferences
+    .map((preference) => preference?.toLowerCase().split(/[-_]/)[0])
+    .find((language) => ['en', 'hi', 'mr'].includes(language))
+  return supportedLanguage || 'en'
+}
+
 export default function App() {
   const [screen, setScreen] = useState('home')
   const [interfaceLanguage, setInterfaceLanguage] = useState('auto')
@@ -171,9 +179,7 @@ export default function App() {
   const unresolvedCount = agreement?.unresolved_fields?.length ?? 0
   const realBackend = apiMode === 'real' && !demo
   const displayTerms = agreement?.details || agreement?.terms || {}
-  const uiLanguage = interfaceLanguage === 'auto'
-    ? screen === 'home' ? 'en' : screen === 'conversation' ? (speaker === 'worker' ? worker.language : contractor.language) : worker.language
-    : interfaceLanguage
+  const uiLanguage = interfaceLanguage === 'auto' ? getAutomaticInterfaceLanguage() : interfaceLanguage
   const t = (key, values) => translate(uiLanguage, key, values)
 
   return <LocaleProvider language={uiLanguage}><main className="app" lang={uiLanguage}>
