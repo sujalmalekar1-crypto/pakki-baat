@@ -87,13 +87,17 @@ export default function VoiceRecorder({ language, onSubmit, busy = false, autoTr
 
   async function submitRecording() {
     if (!clipBlob || !clipUrl || busy) return
-    if (await onSubmit(clipBlob, language, clipUrl, fileName)) { ownedUrlRef.current = ''; setClipBlob(null); setClipUrl(''); setFileName(''); setSeconds(0) }
+    const saved = await onSubmit(clipBlob, language, clipUrl, fileName)
+    if (saved) { ownedUrlRef.current = ''; setClipBlob(null); setClipUrl(''); setFileName(''); setSeconds(0) }
+    else setError(t('voiceSubmitFailed'))
   }
 
   async function submitTranscript(event) {
     event.preventDefault()
     if (!transcript.trim() || busy || !clipUrl) return
-    if (await onSubmit(transcript.trim(), language, clipUrl, fileName)) { ownedUrlRef.current = ''; setClipBlob(null); setClipUrl(''); setFileName(''); setTranscript(''); setSeconds(0) }
+    const saved = await onSubmit(transcript.trim(), language, clipUrl, fileName)
+    if (saved) { ownedUrlRef.current = ''; setClipBlob(null); setClipUrl(''); setFileName(''); setTranscript(''); setSeconds(0) }
+    else setError(t('voiceSubmitFailed'))
   }
 
   useEffect(() => () => {
